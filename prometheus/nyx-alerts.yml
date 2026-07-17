@@ -1,0 +1,66 @@
+groups:
+  - name: nyx-observability
+    rules:
+      - alert: HermesNyxDown
+        expr: up{job="nyx-observability"} == 0 or up{job="nyx-hermes-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Nyx/Hermes metrics endpoint is down"
+
+      - alert: LlamaCppPrimaryDown
+        expr: up{job="llama-qwen-primary"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Primary Qwen llama.cpp endpoint is down"
+
+      - alert: HighGpuVram
+        expr: nyx_gpu_memory_used_bytes / nyx_gpu_memory_total_bytes > 0.92
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "GPU VRAM is above 92%"
+
+      - alert: HighGpuTemperature
+        expr: nyx_gpu_temperature_celsius > 82
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "GPU temperature is high"
+
+      - alert: HighLlmLatency
+        expr: histogram_quantile(0.95, sum(rate(hermes_llm_request_duration_seconds_bucket[10m])) by (le, model)) > 180
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Nyx p95 LLM latency is high"
+
+      - alert: HighToolErrorRate
+        expr: sum(rate(hermes_tool_calls_total{status!~"success|completed"}[10m])) / clamp_min(sum(rate(hermes_tool_calls_total[10m])), 1) > 0.15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Nyx tool error rate is above 15%"
+
+      - alert: NoSuccessfulLlmRequestRecently
+        expr: time() - hermes_last_success_timestamp_seconds{component="llm"} > 1800
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Nyx has not recorded a successful LLM request recently"
+
+      - alert: DiskNearlyFull
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|ramfs|overlay"}) < 0.10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk filesystem has less than 10% free"

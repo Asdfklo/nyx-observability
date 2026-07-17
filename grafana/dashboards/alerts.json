@@ -1,0 +1,28 @@
+{
+  "uid": "nyx-alerts",
+  "title": "Alerts",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "table",
+      "title": "Active Prometheus Alerts",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 10},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "expr": "ALERTS{alertstate=\"firing\"}", "format": "table", "instant": true}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Nyx Errors",
+      "gridPos": {"x": 0, "y": 10, "w": 12, "h": 8},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "legendFormat": "{{component}} {{status}}", "expr": "sum(rate(hermes_errors_total[5m])) by (component, status)"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Target Up",
+      "gridPos": {"x": 12, "y": 10, "w": 12, "h": 8},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "legendFormat": "{{job}}", "expr": "up"}]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "uid": "nyx-discord-usage",
+  "title": "Discord Usage",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "panels": [
+    {
+      "type": "table",
+      "title": "Daily Usage By Discord User",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 10},
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "nyx-postgres"},
+        "format": "table",
+        "rawSql": "SELECT day, coalesce(nullif(display_name,''), nullif(global_name,''), username, discord_user_id) AS user_name, guild_id, messages, llm_requests, tool_calls, prompt_tokens, completion_tokens, total_tokens FROM discord_user_daily_rollups WHERE day >= current_date - interval '14 days' ORDER BY day DESC, total_tokens DESC LIMIT 200"
+      }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Messages By Channel Type",
+      "gridPos": {"x": 0, "y": 10, "w": 12, "h": 8},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "legendFormat": "{{channel_type}}", "expr": "sum(rate(hermes_discord_messages_total[5m])) by (channel_type)"}]
+    },
+    {
+      "type": "table",
+      "title": "Recent User Events",
+      "gridPos": {"x": 12, "y": 10, "w": 12, "h": 8},
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "nyx-postgres"},
+        "format": "table",
+        "rawSql": "SELECT created_at, event_type, coalesce(nullif(display_name,''), nullif(global_name,''), username, discord_user_id) AS user_name, model, tool_name, total_tokens, duration_seconds, status FROM usage_events WHERE discord_user_id IS NOT NULL ORDER BY created_at DESC LIMIT 100"
+      }]
+    }
+  ]
+}

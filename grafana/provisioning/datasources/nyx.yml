@@ -1,0 +1,23 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://127.0.0.1:9090
+    isDefault: true
+
+  - name: Nyx Usage PostgreSQL
+    uid: nyx-postgres
+    type: postgres
+    access: proxy
+    url: 127.0.0.1:5432
+    user: nyx_observability
+    secureJsonData:
+      password: "${NYX_POSTGRES_PASSWORD}"
+    jsonData:
+      database: nyx_observability
+      sslmode: disable
+      postgresVersion: 1800
+      timescaledb: false

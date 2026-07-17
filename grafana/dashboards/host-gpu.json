@@ -1,0 +1,46 @@
+{
+  "uid": "nyx-host-gpu",
+  "title": "Host + GPU",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "CPU",
+      "gridPos": {"x": 0, "y": 0, "w": 8, "h": 7},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Memory Used",
+      "gridPos": {"x": 8, "y": 0, "w": 8, "h": 7},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "expr": "(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Disk Used",
+      "gridPos": {"x": 16, "y": 0, "w": 8, "h": 7},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "legendFormat": "{{mountpoint}}", "expr": "(1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|ramfs|overlay\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|ramfs|overlay\"}) * 100"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "GPU Utilization",
+      "gridPos": {"x": 0, "y": 7, "w": 8, "h": 7},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "legendFormat": "{{name}}", "expr": "nyx_gpu_utilization_ratio * 100"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "GPU VRAM Used",
+      "gridPos": {"x": 8, "y": 7, "w": 8, "h": 7},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "legendFormat": "{{name}}", "expr": "nyx_gpu_memory_used_bytes / nyx_gpu_memory_total_bytes * 100"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "GPU Temperature",
+      "gridPos": {"x": 16, "y": 7, "w": 8, "h": 7},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "legendFormat": "{{name}}", "expr": "nyx_gpu_temperature_celsius"}]
+    }
+  ]
+}

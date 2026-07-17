@@ -1,0 +1,32 @@
+{
+  "uid": "nyx-tool-performance",
+  "title": "Tool Performance",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Tool Calls / Minute",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "legendFormat": "{{tool_name}} {{status}}", "expr": "sum(rate(hermes_tool_calls_total[5m]) * 60) by (tool_name, status)"}]
+    },
+    {
+      "type": "timeseries",
+      "title": "Tool Duration p95",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "Prometheus"}, "legendFormat": "{{tool_name}}", "expr": "histogram_quantile(0.95, sum(rate(hermes_tool_duration_seconds_bucket[5m])) by (le, tool_name))"}]
+    },
+    {
+      "type": "table",
+      "title": "Recent Tool Calls",
+      "gridPos": {"x": 0, "y": 8, "w": 24, "h": 8},
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "nyx-postgres"},
+        "format": "table",
+        "rawSql": "SELECT created_at, coalesce(nullif(display_name,''), nullif(global_name,''), username, discord_user_id) AS user_name, tool_name, duration_seconds, status FROM usage_events WHERE event_type = 'tool_call' ORDER BY created_at DESC LIMIT 100"
+      }]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[Unit]
+Description=Nyx observability sidecar
+After=network-online.target postgresql.service hermes-gateway-nyx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=charles
+Group=charles
+WorkingDirectory=/home/charles/services/nyx-observability
+Environment=NYX_OBSERVABILITY_EVENT_LOG=/home/charles/.hermes/profiles/nyx/observability/events.jsonl
+Environment=NYX_OBSERVABILITY_OFFSET_FILE=/home/charles/.hermes/profiles/nyx/observability/events.offset
+Environment=NYX_OBSERVABILITY_SCHEMA=/home/charles/services/nyx-observability/sql/schema.sql
+EnvironmentFile=/home/charles/services/nyx-observability/nyx-observability.env
+ExecStart=/home/charles/.hermes/hermes-agent/venv/bin/uvicorn sidecar:app --host 127.0.0.1 --port 8765
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
